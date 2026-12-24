@@ -262,7 +262,6 @@ _QUICK_TE = [
     (r"Searching for (.+?)\.?$", r"\1 కోసం search చేస్తున్నా."),
     (r"Timer set for (.+?)\.?$", r"\1 కి timer పెట్టిన."),
     (r"Okay, I'll remind you in (.+?) to (.+?)\.?$", r"సరే, \1 లో \2 అని remind చేస్తా."),
-    (r"It's (\d+):(\d+) (AM|PM)\.?$", r"ఇప్పుడు టైమ్ \1:\2 \3."),
     (r"Volume up\.?$", "Volume పెంచిన."),
     (r"Volume down\.?$", "Volume తగ్గించిన."),
     (r"Volume at maximum\.?$", "Volume full చేసిన."),
@@ -276,8 +275,59 @@ _QUICK_TE = [
 ]
 
 
+# Time, date and weather in everyday Telugu, straight from Olvis's English reply: no brain call, so no wait.
+_WEATHER_TE = {
+    "clear": "ఆకాశం clear గా ఉంది", "mostly clear": "ఆకాశం దాదాపు clear గా ఉంది",
+    "partly cloudy": "కొంచెం మబ్బుగా ఉంది", "cloudy": "మబ్బుగా ఉంది", "foggy": "పొగమంచు ఉంది",
+    "light drizzle": "సన్నగా తుంపర పడుతుంది", "drizzly": "తుంపర పడుతుంది", "heavy drizzle": "తుంపర గట్టిగా పడుతుంది",
+    "light rain": "చిన్న వర్షం పడుతుంది", "rainy": "వర్షం పడుతుంది", "heavy rain": "పెద్ద వర్షం పడుతుంది",
+    "freezing rain": "మంచు వర్షం పడుతుంది", "light snow": "కొంచెం మంచు పడుతుంది", "snowy": "మంచు పడుతుంది",
+    "heavy snow": "మంచు బాగా పడుతుంది", "snow grains": "మంచు పడుతుంది", "light showers": "చిన్న జల్లులు పడుతున్నాయి",
+    "showers": "జల్లులు పడుతున్నాయి", "heavy showers": "పెద్ద జల్లులు పడుతున్నాయి", "snow showers": "మంచు పడుతుంది",
+    "heavy snow showers": "మంచు బాగా పడుతుంది", "thunderstorms": "ఉరుములతో వర్షం పడుతుంది",
+    "thunderstorms with hail": "ఉరుములు, వడగళ్ల వర్షం పడుతుంది", "severe thunderstorms": "ఉరుములతో పెద్ద వర్షం పడుతుంది",
+    "mixed": "వాతావరణం మారుతూ ఉంది",
+}
+_DAYS_TE = {"Monday": "సోమవారం", "Tuesday": "మంగళవారం", "Wednesday": "బుధవారం", "Thursday": "గురువారం",
+            "Friday": "శుక్రవారం", "Saturday": "శనివారం", "Sunday": "ఆదివారం"}
+
+
+def _part_of_day_te(hour: int) -> str:
+    """0-23 -> the Telugu word people say before the time."""
+    if hour < 4 or hour >= 19:
+        return "రాత్రి"
+    return "ఉదయం" if hour < 12 else "మధ్యాహ్నం" if hour < 16 else "సాయంత్రం"
+
+
+def info_telugu(reply: str) -> str | None:
+    """Telugu version of a time, date or weather reply; None for anything else."""
+    r = reply.strip()
+    m = re.match(r"It's (\d+):(\d+) (AM|PM)\.?$", r)
+    if m:
+        h = int(m[1])
+        return f"ఇప్పుడు టైమ్ {_part_of_day_te(h % 12 + (12 if m[3] == 'PM' else 0))} {h}:{m[2]}."
+    m = re.match(r"Today is (\w+), (\w+) (\d+)\.?$", r)
+    if m and m[1] in _DAYS_TE:
+        return f"ఈరోజు {_DAYS_TE[m[1]]}, {m[2]} {m[3]}."
+    m = re.match(r"In (.+?) it's (-?\d+) degrees and (.+?), feels like (-?\d+)\. Today's high is (-?\d+) "
+                 r"with a (\d+) percent chance of rain\.?$", r)
+    if m and m[3] in _WEATHER_TE:
+        feels = "" if m[2] == m[4] else f" కానీ {m[4]} డిగ్రీల లాగా అనిపిస్తుంది."
+        return (f"{m[1]} లో ఇప్పుడు {m[2]} డిగ్రీలు, {_WEATHER_TE[m[3]]}.{feels} "
+                f"ఈరోజు ఎక్కువలో ఎక్కువ {m[5]} డిగ్రీలు, వర్షం పడే ఛాన్స్ {m[6]}%.")
+    m = re.match(r"Tomorrow in (.+?): (.+?), high of (-?\d+) and low of (-?\d+) degrees, "
+                 r"with a (\d+) percent chance of rain\.?$", r)
+    if m:
+        return (f"రేపు {m[1]} లో ఎక్కువలో ఎక్కువ {m[3]} డిగ్రీలు, తక్కువలో తక్కువ {m[4]} డిగ్రీలు. "
+                f"వర్షం పడే ఛాన్స్ {m[5]}%.")
+    return None
+
+
 def quick_telugu(reply: str) -> str | None:
     """Telugu-English version of a common action reply, or None (then the brain translates it)."""
+    info = info_telugu(reply)
+    if info:
+        return info
     for pat, rep in _QUICK_TE:
         m = re.match(pat, reply.strip(), re.I)
         if m:

@@ -55,7 +55,7 @@ for _noisy in ("faster_whisper", "httpx", "httpcore", "huggingface_hub"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 sys.path.insert(0, str(HERE))
-from actions import Actions  # noqa: E402
+from actions import Actions, SETTINGS as ACTION_SETTINGS  # noqa: E402
 from overlay import Overlay  # noqa: E402
 import lang as L  # noqa: E402  (Telugu / Hindi support)
 
@@ -560,11 +560,11 @@ class Olvis:
             return english_text, "en"
         return self.lang_ears.transcribe(f32, lang), lang
 
-    def speak_now(self, text: str) -> None:
+    def speak_now(self, text: str, lang: str = "en") -> None:
         """Speak and wait, with the mic muted so Olvis doesn't hear itself."""
         self.mic.enabled = False
         try:
-            self.speaker.say(text)
+            self.speaker.say(text, lang)
             self.speaker.wait()
         finally:
             time.sleep(0.15)
@@ -701,8 +701,11 @@ class Olvis:
             log.exception("action failed")
             reply = "Sorry, I couldn't do that."
         if reply:
+            # Setting for people more comfortable in Telugu: time, date and weather are always spoken in Telugu.
+            telugu = L.info_telugu(reply) if ACTION_SETTINGS.get("time_weather_in_telugu") else None
+            reply = telugu or reply
             log.info("action reply: %r", reply)
-            self.speak_now(reply)
+            self.speak_now(reply, "te" if telugu else "en")
             self.history += [{"role": "user", "content": request},
                              {"role": "assistant", "content": reply}]
         else:
