@@ -1,0 +1,25 @@
+# Only source code, results and docs belong here.
+.venv*/
+__pycache__/
+*.pyc
+*.bak*
+*.log
+
+# Personal: voice recordings, wake clips, typed requests, home city
+olvis/clips/
+olvis/lang_test_out/
+olvis/settings.json
+olvis/inbox.txt
+wakeword/data/
+voice_samples/
+*.wav
+*.mp3
+*.mp4
+*.mkv
+
+# Large models (see README for how to get them)
+models/
+
+# Old launcher for a different app, and the separate public repo
+Start-Olvis.bat
+olvis-showcase/
