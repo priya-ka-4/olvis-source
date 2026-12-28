@@ -24,3 +24,7 @@ models/
 Start-Olvis.bat
 olvis-showcase/
 *.lnk
+
+# Trained partly on the owner's voice, and local backups
+wakeword/hey_olvis.pt
+*.bundle

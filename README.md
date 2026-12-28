@@ -8,7 +8,7 @@ Hands-free English + Telugu voice assistant for Windows. The full explanation an
 | `olvis/lang.py` | Language detection, Telugu speech-to-text, voices, reply style, instant replies |
 | `olvis/actions.py` | Things Olvis can do: apps, web, weather, timers, volume, lock, power |
 | `olvis/overlay.py` | On-screen orb |
-| `wakeword/` | Wake-word model: `generate.py` (synthetic voices), `record_train.py` (own voice), `pipeline.py` (features, training, evaluation), `eval2.py` (clean re-test), results and trained weights |
+| `wakeword/` | Wake-word model: `generate.py` (synthetic voices), `record_train.py` (own voice), `pipeline.py` (features, training, evaluation), `eval2.py` (clean re-test), results and the v1 weights (synthetic voices only) |
 | `test/` | Small scripts used while building |
 
 ## Setup
@@ -27,7 +27,7 @@ These steps were written from the working laptop and have not been tried on a cl
 ## Kept out of git
 
 Voice recordings, wake clips, logs, the home city, and models (see `.gitignore`).
-The trained wake-word weights are included and were trained partly on the owner's voice.
+The final wake-word weights (`hey_olvis.pt`) are left out because they were trained partly on the owner's voice. Run `record_train.py` and `pipeline.py` to train your own.
 
 ## License
 
