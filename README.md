@@ -1,4 +1,4 @@
-# Olvis (private source)
+# Olvis
 
 Hands-free English + Telugu voice assistant for Windows. The full explanation and results are in the public showcase README.
 
@@ -9,7 +9,7 @@ Hands-free English + Telugu voice assistant for Windows. The full explanation an
 | `olvis/actions.py` | Things Olvis can do: apps, web, weather, timers, volume, lock, power |
 | `olvis/overlay.py` | On-screen orb |
 | `wakeword/` | Wake-word model: `generate.py` (synthetic voices), `record_train.py` (own voice), `pipeline.py` (features, training, evaluation), `eval2.py` (clean re-test), results and trained weights |
-| `test/` | Small scripts used while building. Some have fixed paths to the original laptop |
+| `test/` | Small scripts used while building |
 
 ## Setup
 
@@ -28,3 +28,8 @@ These steps were written from the working laptop and have not been tried on a cl
 
 Voice recordings, wake clips, logs, the home city, and models (see `.gitignore`).
 The trained wake-word weights are included and were trained partly on the owner's voice.
+
+## License
+
+© 2026 Priyanka Pedduri. All rights reserved.
+You are welcome to read this code. Please don't copy, reuse or redistribute it without written permission.
